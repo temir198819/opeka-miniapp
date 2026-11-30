@@ -1,214 +1,31 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Информация</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg-color: var(--tg-theme-bg-color, #f4f9f4); 
-      --text-color: var(--tg-theme-text-color, #1b3320);
-      --hint-color: var(--tg-theme-hint-color, #6b8e6b);
-      --primary-color: #208a4f; 
-      --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
-    }
-
-    * { box-sizing: border-box; }
-
-    body { 
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-      background: var(--bg-color); 
-      color: var(--text-color); 
-      margin: 0; 
-      padding: 16px;
-      padding-bottom: 40px; 
-    }
-
-    .back-btn { 
-      display: inline-flex; 
-      align-items: center;
-      margin-bottom: 24px; 
-      padding: 8px 0; 
-      color: var(--primary-color); 
-      text-decoration: none; 
-      font-size: 16px; 
-      font-weight: 600;
-    }
-
-    .card { 
-      border-radius: 20px; 
-      padding: 24px; 
-      background: var(--card-bg); 
-      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-      border: 1px solid rgba(0,0,0,0.02);
-    }
-
-    h2 { 
-      margin-top: 0; 
-      font-size: 24px; 
-      font-weight: 800;
-      margin-bottom: 20px;
-      letter-spacing: -0.5px;
-      color: var(--primary-color);
-    }
-
-    .info-block { margin-bottom: 24px; }
-    .label { font-size: 13px; color: var(--hint-color); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 6px; }
-    .value { font-size: 16px; font-weight: 500; line-height: 1.5; }
-    
-    /* ОДИНАКОВЫЕ КНОПКИ ДЛЯ ВСЕХ НОМЕРОВ */
-    .copy-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: var(--primary-color); /* Один цвет для всех */
-      color: #fff;
-      text-align: center;
-      padding: 16px;
-      border-radius: 14px;
-      font-weight: 600;
-      font-size: 16px;
-      margin-top: 10px;
-      box-shadow: 0 4px 12px rgba(32, 138, 79, 0.2);
-      border: none;
-      width: 100%;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-    .copy-btn:active { transform: scale(0.98); }
-    
-    /* Убираем кастомный стиль для специалистов, чтобы кнопки были идентичны */
-  </style>
-</head>
-<body>
-  <a href="index.html" class="back-btn">‹ Назад</a>
-  
-  <div class="card" id="content"></div>
-
-  <script>
     const OPEKA = [
-      { name: "г.о. Нальчик", addr: "г. Нальчик, пр. Шогенцукова, 17", phone: "(8662) 42-64-13", head: "Улаков Салим Курманбекович", spec: "Хараева Иола Анатольевна, Бирсова Шовина Лериевна", specPhone: "(8662) 42-49-85", hours: "Пн, Чт 9:00–13:00, 14:00–18:00" },
-      { name: "г.о. Прохладный", addr: "г. Прохладный, ул. Головко, д. 345", phone: "8(86631) 4-25-67", head: "Чубова Елена Сергеевна", spec: "Бондаренко М.А., Голубничая И.В., Шаповалова Т.Н., Шанкова З.А., Баун А.О.", specPhone: "8(86631) 4-25-67", hours: "Пн, Чт 09:00–18:00" },
-      { name: "г.о. Баксан", addr: "г. Баксан, ул. Буденного, 91 (юр.), ул. Ленина, 21 (факт.)", phone: "(886634) 4-12-54", head: "Канукоева Динара Хасановна", spec: "Апанасов Р.А., Хамукова И.Н., Хашпаков А.Х., Дугужева М.А., Даурова М.А.", specPhone: "(886634) 4-12-54", hours: "Пн–Пт 9:00–18:00, перерыв 13–14" },
-      { name: "Баксанский район", addr: "г. Баксан, ул. им. Ю.А. Гагарина, 1е", phone: "(886634) 2-10-75", head: "Кумыкова Анжела Мусабиевна", spec: "Губжокова Ф.Б., Кумыкова А.М., Шидова Д.Х., Шибзухова Ф.Х.", specPhone: "(886634) 2-10-75", hours: "Пн–Пт 9:00–18:00, перерыв 13–14" },
-      { name: "Зольский район", addr: "п. Залукокоаже, ул. им. И.Ц. Котова, 16", phone: "8(86637) 4-15-44", head: "Жирикова Аминат Бубовна", spec: "Махова А.Х., Кокова М.М., Теуважева М.А., Акежева О.Л.", specPhone: "8(86637) 4-15-44", hours: "Пн–Пт 9:00–18:00" },
-      { name: "Лескенский район", addr: "с. Анзорей, ул. Шинахова, 1а", phone: "(886639) 9-54-11", head: "Абазова Залина Аслановна", spec: "Ханикова М.М., Хачетлова А.А.", specPhone: "(886639) 9-54-11", hours: "Пн–Чт 9:00–18:00, перерыв 13–14" },
-      { name: "Майский район", addr: "г. Майский, ул. Ленина, 27/2", phone: "(86633) 21-7-01", head: "Тменова Залина Юрьевна", spec: "Дзадзиева О.В., Водогрецкая Н.В., Барагунова В.Р.", specPhone: "8(86633) 21-7-01", hours: "Пн–Чт 8:00–17:00, перерыв 12–13" },
-      { name: "Прохладненский район", addr: "г. Прохладный, ул. Красноармейская, д.129", phone: "(86631) 7-67-90", head: "Казакова Анна Владимировна", spec: "Кесель Т.В., Адамокова И.С., Филимонова А.В., Мотлох С.Ф.", specPhone: "(86631) 7-59-48", hours: "Пн–Чт 8:00–17:00, Пт 8:00–12:00, перерыв 12–13" },
-      { name: "Терский район", addr: "г.п. Терек, ул. Ленина, 15а", phone: "8(86632) 4-18-47", head: "Дудуева Маргарита Хамишевна", spec: "Бекишева Р.Х., Балкарова З.Р., Абазова М.А., Тумова Д.О., Шомахова М.В.", specPhone: "8(86632) 4-18-47", hours: "Пн–Чт 8:45–18:00, Пт 8:45–16:45, перерыв 13–14" },
-      { name: "Урванский район", addr: "г. Нарткала, ул. Ленина, 35", phone: "(86635) 4-30-62", head: "Эркенова Марина Мурадиновна", spec: "Тлежукова Р.К., Кагермазова И.В., Тлежукова К.Ю., Ивазова Л.Э.", specPhone: "(86635) 4-30-62", hours: "Пн 14:00–18:00, Вт–Чт 9:00–13:00" },
-      { name: "Чегемский район", addr: "г. Чегем, ул. Баксанское шоссе, 26", phone: "8(86630) 4-10-48", head: "Ахиева Анжела Артуровна", spec: "Бижева С.З., Кулиева Л.И., Шанова Ф.Х., Гучаева Л.М., Гукетлова И.А.", specPhone: "8(86630) 4-10-48", hours: "Пн–Пт 9:00–18:00, перерыв 13–14" },
-      { name: "Черекский район", addr: "п.г.т. Кашхатау, ул. К. Мечиева, 108", phone: "8(86636) 4-10-20", head: "Кульбаева Халимат Магомедовна", spec: "Хозаева С.Б., Иттиев К.М., Чеченов М.М.", specPhone: "(86636) 4-10-20", hours: "Пн, Вт, Чт 9:00–18:00" },
-      { name: "Эльбрусский район", addr: "г.п. Тырныауз, пр. Эльбрусский, 39", phone: "(86638) 4-37-52", head: "Моллаев Азамат Иман-Алимович", spec: "Карданова М.Б., Хаджиева Х.З., Моллаева Л.Б., Макитов Р.Б.", specPhone: "(86638) 4-37-52", hours: "9:00–18:00, перерыв 13–14" }
+      { name: "г.о. Нальчик", addr: "г. Нальчик, пр. Шогенцукова, 17", phone: "8 (8662) 42-64-13", head: "Улаков Салим Курманбекович", spec: "Хараева Иола Анатольевна, Бирсова Шовина Лериевна", specPhone: "8 (8662) 42-49-85", hours: "Пн, Чт 9:00–13:00, 14:00–18:00" },
+      { name: "г.о. Прохладный", addr: "г. Прохладный, ул. Головко, д. 345", phone: "8 (86631) 4-25-67", head: "Чубова Елена Сергеевна", spec: "Бондаренко М.А., Голубничая И.В., Шаповалова Т.Н., Шанкова З.А., Баун А.О.", specPhone: "8 (86631) 4-25-67", hours: "Пн, Чт 09:00–18:00" },
+      { name: "г.о. Баксан", addr: "г. Баксан, ул. Буденного, 91 (юр.), ул. Ленина, 21 (факт.)", phone: "8 (86634) 4-12-54", head: "Канукоева Динара Хасановна", spec: "Апанасов Р.А., Хамукова И.Н., Хашпаков А.Х., Дугужева М.А., Даурова М.А.", specPhone: "8 (86634) 4-12-54", hours: "Пн–Пт 9:00–18:00, перерыв 13–14" },
+      { name: "Баксанский район", addr: "г. Баксан, ул. им. Ю.А. Гагарина, 1е", phone: "8 (86634) 2-10-75", head: "Кумыкова Анжела Мусабиевна", spec: "Губжокова Ф.Б., Кумыкова А.М., Шидова Д.Х., Шибзухова Ф.Х.", specPhone: "8 (86634) 2-10-75", hours: "Пн–Пт 9:00–18:00, перерыв 13–14" },
+      { name: "Зольский район", addr: "п. Залукокоаже, ул. им. И.Ц. Котова, 16", phone: "8 (86637) 4-15-44", head: "Жирикова Аминат Бубовна", spec: "Махова А.Х., Кокова М.М., Теуважева М.А., Акежева О.Л.", specPhone: "8 (86637) 4-15-44", hours: "Пн–Пт 9:00–18:00" },
+      { name: "Лескенский район", addr: "с. Анзорей, ул. Шинахова, 1а", phone: "8 (86639) 9-54-11", head: "Абазова Залина Аслановна", spec: "Ханикова М.М., Хачетлова А.А.", specPhone: "8 (86639) 9-54-11", hours: "Пн–Чт 9:00–18:00, перерыв 13–14" },
+      { name: "Майский район", addr: "г. Майский, ул. Ленина, 27/2", phone: "8 (86633) 21-7-01", head: "Тменова Залина Юрьевна", spec: "Дзадзиева О.В., Водогрецкая Н.В., Барагунова В.Р.", specPhone: "8 (86633) 21-7-01", hours: "Пн–Чт 8:00–17:00, перерыв 12–13" },
+      { name: "Прохладненский район", addr: "г. Прохладный, ул. Красноармейская, д.129", phone: "8 (86631) 7-67-90", head: "Казакова Анна Владимировна", spec: "Кесель Т.В., Адамокова И.С., Филимонова А.В., Мотлох С.Ф.", specPhone: "8 (86631) 7-59-48", hours: "Пн–Чт 8:00–17:00, Пт 8:00–12:00, перерыв 12–13" },
+      { name: "Терский район", addr: "г.п. Терек, ул. Ленина, 15а", phone: "8 (86632) 4-18-47", head: "Дудуева Маргарита Хамишевна", spec: "Бекишева Р.Х., Балкарова З.Р., Абазова М.А., Тумова Д.О., Шомахова М.В.", specPhone: "8 (86632) 4-18-47", hours: "Пн–Чт 8:45–18:00, Пт 8:45–16:45, перерыв 13–14" },
+      { name: "Урванский район", addr: "г. Нарткала, ул. Ленина, 35", phone: "8 (86635) 4-30-62", head: "Эркенова Марина Мурадиновна", spec: "Тлежукова Р.К., Кагермазова И.В., Тлежукова К.Ю., Ивазова Л.Э.", specPhone: "8 (86635) 4-30-62", hours: "Пн 14:00–18:00, Вт–Чт 9:00–13:00" },
+      { name: "Чегемский район", addr: "г. Чегем, ул. Баксанское шоссе, 26", phone: "8 (86630) 4-10-48", head: "Ахиева Анжела Артуровна", spec: "Бижева С.З., Кулиева Л.И., Шанова Ф.Х., Гучаева Л.М., Гукетлова И.А.", specPhone: "8 (86630) 4-10-48", hours: "Пн–Пт 9:00–18:00, перерыв 13–14" },
+      { name: "Черекский район", addr: "п.г.т. Кашхатау, ул. К. Мечиева, 108", phone: "8 (86636) 4-10-20", head: "Кульбаева Халимат Магомедовна", spec: "Хозаева С.Б., Иттиев К.М., Чеченов М.М.", specPhone: "8 (86636) 4-10-20", hours: "Пн, Вт, Чт 9:00–18:00" },
+      { name: "Эльбрусский район", addr: "г.п. Тырныауз, пр. Эльбрусский, 39", phone: "8 (86638) 4-37-52", head: "Моллаев Азамат Иман-Алимович", spec: "Карданова М.Б., Хаджиева Х.З., Моллаева Л.Б., Макитов Р.Б.", specPhone: "8 (86638) 4-37-52", hours: "9:00–18:00, перерыв 13–14" }
     ];
 
     const KDN = [
-      { name: "Урванский район", addr: "г.п. Нарткала, ул. Ленина д.37 каб.6", phone: "8(86635) 4-10-70" },
-      { name: "Эльбрусский район", addr: "г.п. Тырныауз, пр. Эльбрусский д.39", phone: "8(86638) 4-72-15" },
-      { name: "Терский район", addr: "г.п. Терек, ул. Ленина, 15, каб.100", phone: "8(86632) 4-17-44" },
-      { name: "Баксанский район", addr: "г. Баксан, ул. Гагарина, 1Е", phone: "8(86634) 4-12-28" },
-      { name: "Лескенский район", addr: "с. Анзорей, Шинахова 1А", phone: "8(86639) 9-56-0" },
-      { name: "Чегемский район", addr: "г.п. Чегем, Баксанское шоссе, 3", phone: "8(86630) 4-00-27" },
-      { name: "г. Баксан", addr: "пр-кт Ленина, 21, каб. 14", phone: "8(86634) 2-13-91" },
+      { name: "Урванский район", addr: "г.п. Нарткала, ул. Ленина д.37 каб.6", phone: "8 (86635) 4-10-70" },
+      { name: "Эльбрусский район", addr: "г.п. Тырныауз, пр. Эльбрусский д.39", phone: "8 (86638) 4-72-15" },
+      { name: "Терский район", addr: "г.п. Терек, ул. Ленина, 15, каб.100", phone: "8 (86632) 4-17-44" },
+      { name: "Баксанский район", addr: "г. Баксан, ул. Гагарина, 1Е", phone: "8 (86634) 4-12-28" },
+      { name: "Лескенский район", addr: "с. Анзорей, Шинахова 1А", phone: "8 (86639) 9-56-00" },
+      { name: "Чегемский район", addr: "г.п. Чегем, Баксанское шоссе, 3", phone: "8 (86630) 4-00-27" },
+      { name: "г. Баксан", addr: "пр-кт Ленина, 21, каб. 14", phone: "8 (86634) 2-13-91" },
       { name: "Черекский район", addr: "п. Кашхатау, ул. Мечиева 108", phone: "—" },
-      { name: "Зольский район", addr: "п. Залукокоаже, ул. Комсомольская, 89", phone: "8(86637) 4-16-68" },
-      { name: "г. Нальчик", addr: "ул. Кешокова, 70", phone: "8(8662) 77-48-60" },
-      { name: "г. Прохладный", addr: "г. Прохладный", phone: "8(86631) 4-14-49" },
-      { name: "Прохладненский район", addr: "ул. Гагарина, 47, каб. 401", phone: "8(86631) 4-11-48" },
-      { name: "Майский район", addr: "ул. Энгельса, 68", phone: "8(86633) 23-7-25" }
+      { name: "Зольский район", addr: "п. Залукокоаже, ул. Комсомольская, 89", phone: "8 (86637) 4-16-68" },
+      { name: "г. Нальчик", addr: "ул. Кешокова, 70", phone: "8 (8662) 77-48-60" },
+      { name: "г. Прохладный", addr: "г. Прохладный", phone: "8 (86631) 4-14-49" },
+      { name: "Прохладненский район", addr: "ул. Гагарина, 47, каб. 401", phone: "8 (86631) 4-11-48" },
+      { name: "Майский район", addr: "ул. Энгельса, 68", phone: "8 (86633) 23-7-25" }
     ];
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const type = urlParams.get('type');
-    const id = urlParams.get('id');
-
-    const data = type === 'opeka' ? OPEKA : KDN;
-    const item = data[id];
-    const contentDiv = document.getElementById('content');
-
-    // Функция копирования
-    function copyToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showNotification("Номер скопирован: " + text + "\n\nТеперь вставьте его в звонилку.");
-        }).catch(() => {
-          fallbackCopy(text);
-        });
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      try {
-        document.execCommand('copy');
-        showNotification("Номер скопирован: " + text);
-      } catch (err) {
-        showNotification("Ошибка копирования.");
-      }
-      document.body.removeChild(textArea);
-    }
-
-    function showNotification(msg) {
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.showAlert) {
-        window.Telegram.WebApp.showAlert(msg);
-      } else {
-        alert(msg);
-      }
-    }
-
-    if (item) {
-      if (type === 'opeka') {
-        contentDiv.innerHTML = `
-          <h2>${item.name}</h2>
-          
-          <div class="info-block">
-            <div class="label">Адрес</div>
-            <div class="value">${item.addr}</div>
-          </div>
-          
-          <div class="info-block">
-            <div class="label">Начальник</div>
-            <div class="value">${item.head}</div>
-            <!-- Убрал class="spec", чтобы кнопка была такой же, как у начальника -->
-            <button onclick="copyToClipboard('${item.phone}')" class="copy-btn">📞 Скопировать: ${item.phone}</button>
-          </div>
-
-          <div class="info-block">
-            <div class="label">Специалисты</div>
-            <div class="value">${item.spec}</div>
-            <button onclick="copyToClipboard('${item.specPhone}')" class="copy-btn">📞 Скопировать: ${item.specPhone}</button>
-          </div>
-          
-          <div class="info-block">
-            <div class="label">Часы приема</div>
-            <div class="value">${item.hours}</div>
-          </div>
-        `;
-      } else {
-        contentDiv.innerHTML = `
-          <h2>КДН ${item.name}</h2>
-          <div class="info-block">
-            <div class="label">Адрес</div>
-            <div class="value">${item.addr}</div>
-          </div>
-          <div class="info-block">
-            <div class="label">Телефон</div>
-            <button onclick="copyToClipboard('${item.phone}')" class="copy-btn">📞 Скопировать: ${item.phone}</button>
-          </div>
-        `;
-      }
-    } else {
-      contentDiv.innerHTML = `<p>Информация не найдена.</p>`;
-    }
-
-    Telegram.WebApp.ready();
-  </script>
-</body>
-</html>
