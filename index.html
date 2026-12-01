@@ -12,8 +12,6 @@
       --hint-color: var(--tg-theme-hint-color, #6b8e6b);
       --primary-color: #208a4f; 
       --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
-      --hint-box-bg: #e8f5e9;
-      --hint-box-text: #2e7d32;
     }
 
     * { box-sizing: border-box; }
@@ -46,10 +44,10 @@
     
     .tab { 
       flex: 1; 
-      padding: 12px; 
+      padding: 12px 0; 
       text-align: center; 
       border-radius: 8px; 
-      font-size: 15px; 
+      font-size: 14px; 
       font-weight: 600;
       cursor: pointer; 
       color: var(--hint-color);
@@ -83,12 +81,11 @@
       outline: none;
       box-shadow: 0 2px 8px rgba(0,0,0,0.02);
     }
-    input:focus { border-color: var(--primary-color); }
 
     #hint-box { 
       display: none;
-      background: var(--hint-box-bg); 
-      color: var(--hint-box-text); 
+      background: #e8f5e9; 
+      color: #2e7d32; 
       padding: 16px; 
       border-radius: 14px; 
       margin-bottom: 20px; 
@@ -142,7 +139,7 @@
   </style>
 </head>
 <body>
-  <h1>Опека и КДН</h1>
+  <h1>Опека КБР</h1>
   
   <div id="hint-box">
     <b>Куда обращаться</b>
@@ -152,9 +149,10 @@
   <div class="tabs" id="tabs">
     <div class="tab active" onclick="switchTab('opeka')">🏠 Опека</div>
     <div class="tab" onclick="switchTab('kdn')">⚖️ КДН</div>
+    <div class="tab" onclick="switchTab('sit')">📋 Ситуации</div>
   </div>
   
-  <div class="search-container">
+  <div class="search-container" id="search-container">
     <span class="search-icon">🔍</span>
     <input id="search" placeholder="Поиск района..." oninput="filter()">
   </div>
@@ -162,6 +160,7 @@
   <div id="list"></div>
 
   <script>
+    // Данные
     const OPEKA = [
       { name: "г.о. Нальчик", addr: "пр. Шогенцукова, 17", phone: "8 (8662) 42-64-13" },
       { name: "г.о. Прохладный", addr: "ул. Головко, д. 345", phone: "8 (86631) 4-25-67" },
@@ -194,52 +193,104 @@
       { name: "Майский район", addr: "ул. Энгельса, 68", phone: "8 (86633) 23-7-25" }
     ];
 
+    const SITUATIONS = [
+      { id: "s1", title: "🧒 О ребёнке без попечения", hint: "Обращайтесь в отдел опеки по месту нахождения ребёнка" },
+      { id: "s2", title: "🚨 Угроза жизни/здоровью", hint: "Обращайтесь в КДН по месту нахождения ребёнка. Экстренно - 112" },
+      { id: "s3", title: "👨‍👩‍👧 Хочу усыновить / опеку", hint: "Обращайтесь в отдел опеки по месту ВАШЕГО проживания" },
+      { id: "s4", title: "🎓 Я из числа детей-сирот", hint: "Обращайтесь в отдел опеки по месту проживания или в Центр в Нартане (8-866-309-76-63)" },
+      { id: "s5", title: "🤝 Нужна помощь семье", hint: "Обращайтесь в Комплексный центр соцобслуживания по месту жительства" },
+      { id: "s6", title: "🧠 Нужен психолог", hint: "Звоните психологам: +7(8662)40-82-83 (Нальчик, Тарчокова, 26)" },
+      { id: "s7", title: "🛟 Я опекун, есть сложности", hint: "Обращайтесь в отдел опеки по месту проживания или в Центр в Нартане" },
+      { id: "s8", title: "⚖️ Юридическая консультация", hint: "Звоните юристам: (8662) 40-90-07 (Нальчик, Хуранова, 1)" },
+      { id: "s9", title: "🔄 Восстановление в род. правах", hint: "Обращайтесь в отдел опеки по месту проживания или в Центр в Нартане" }
+    ];
+
     let currentTab = 'opeka';
 
     function switchTab(tab) {
       currentTab = tab;
       document.getElementById('search').value = ''; 
+      document.getElementById('hint-box').style.display = 'none';
+      
       document.querySelectorAll('.tab').forEach((el, i) => {
-        el.classList.toggle('active', (tab === 'opeka' && i === 0) || (tab === 'kdn' && i === 1));
+        el.classList.toggle('active', 
+          (tab === 'opeka' && i === 0) || 
+          (tab === 'kdn' && i === 1) || 
+          (tab === 'sit' && i === 2)
+        );
       });
+      
+      if (tab === 'sit') {
+        document.getElementById('search-container').style.display = 'none';
+      } else {
+        document.getElementById('search-container').style.display = 'block';
+      }
+      
       filter();
     }
 
     function render(items) {
-      document.getElementById('list').innerHTML = items.map((o, index) => `
-        <a href="detail.html?type=${currentTab}&id=${index}" style="text-decoration: none; color: inherit;">
-          <div class="card">
-            <div class="card-text">
-              <b>${o.name}</b>
-              <span>📍 ${o.addr}</span>
+      document.getElementById('list').innerHTML = items.map((o, index) => {
+        if (currentTab === 'sit') {
+          return `
+            <div class="card" onclick="showSituation('${o.id}')">
+              <div class="card-text">
+                <b>${o.title}</b>
+              </div>
+              <div class="arrow">›</div>
             </div>
-            <div class="arrow">›</div>
-          </div>
-        </a>
-      `).join('');
+          `;
+        } else {
+          return `
+            <a href="detail.html?type=${currentTab}&id=${index}" style="text-decoration: none; color: inherit;">
+              <div class="card">
+                <div class="card-text">
+                  <b>${o.name}</b>
+                  <span>📍 ${o.addr}</span>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+            </a>
+          `;
+        }
+      }).join('');
     }
 
     function filter() {
       const q = document.getElementById('search').value.toLowerCase();
-      const data = currentTab === 'opeka' ? OPEKA : KDN;
-      const filtered = data.filter(o => (o.name + o.addr).toLowerCase().includes(q));
+      let data = [];
+      if (currentTab === 'opeka') data = OPEKA;
+      else if (currentTab === 'kdn') data = KDN;
+      else data = SITUATIONS;
+
+      const filtered = data.filter(o => 
+        (o.name + (o.addr || '') + (o.title || '')).toLowerCase().includes(q)
+      );
       render(filtered);
     }
 
-    render(OPЕКА = OPEKA);
-    Telegram.WebApp.ready();
-    Telegram.WebApp.expand();
+    function showSituation(id) {
+      const sit = SITUATIONS.find(s => s.id === id);
+      if (sit) {
+        document.getElementById('hint-text').innerText = sit.hint;
+        document.getElementById('hint-box').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
 
+    // Читаем параметр filter из ссылки, если он передан
     const urlParams = new URLSearchParams(window.location.search);
     const filterParam = urlParams.get('filter');
-    const hintParam = urlParams.get('hint');
-
+    
     if (filterParam === 'kdn') switchTab('kdn');
-
-    if (hintParam) {
-        document.getElementById('hint-text').innerText = decodeURIComponent(hintParam);
-        document.getElementById('hint-box').style.display = 'block';
+    else if (filterParam === 'sit') switchTab('sit');
+    else {
+        document.getElementById('search-container').style.display = 'block';
+        render(OPЕКА = OPEKA);
     }
+
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
   </script>
 </body>
 </html>
