@@ -1,3 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Информация</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #f4f9f4); 
+      --text-color: var(--tg-theme-text-color, #1b3320);
+      --hint-color: var(--tg-theme-hint-color, #6b8e6b);
+      --primary-color: #208a4f; 
+      --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; padding: 16px; padding-bottom: 40px; }
+    .back-btn { display: inline-flex; align-items: center; margin-bottom: 24px; padding: 8px 0; color: var(--primary-color); text-decoration: none; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .card { border-radius: 20px; padding: 24px; background: var(--card-bg); box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+    h2 { margin-top: 0; font-size: 24px; font-weight: 800; margin-bottom: 20px; color: var(--primary-color); }
+    .info-block { margin-bottom: 24px; }
+    .label { font-size: 13px; color: var(--hint-color); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 6px; }
+    .value { font-size: 16px; font-weight: 500; line-height: 1.5; }
+    .copy-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--primary-color); color: #fff; text-align: center; padding: 16px; border-radius: 14px; font-weight: 600; font-size: 16px; margin-top: 10px; box-shadow: 0 4px 12px rgba(32, 138, 79, 0.2); border: none; width: 100%; cursor: pointer; }
+    .copy-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <a onclick="window.location.href='index.html'" class="back-btn">‹ Назад</a>
+  <div class="card" id="content"></div>
+  <script>
     const OPEKA = [
       { name: "г.о. Нальчик", addr: "г. Нальчик, пр. Шогенцукова, 17", phone: "8 (8662) 42-64-13", head: "Улаков Салим Курманбекович", spec: "Хараева Иола Анатольевна, Бирсова Шовина Лериевна", specPhone: "8 (8662) 42-49-85", hours: "Пн, Чт 9:00–13:00, 14:00–18:00" },
       { name: "г.о. Прохладный", addr: "г. Прохладный, ул. Головко, д. 345", phone: "8 (86631) 4-25-67", head: "Чубова Елена Сергеевна", spec: "Бондаренко М.А., Голубничая И.В., Шаповалова Т.Н., Шанкова З.А., Баун А.О.", specPhone: "8 (86631) 4-25-67", hours: "Пн, Чт 09:00–18:00" },
@@ -13,7 +44,6 @@
       { name: "Черекский район", addr: "п.г.т. Кашхатау, ул. К. Мечиева, 108", phone: "8 (86636) 4-10-20", head: "Кульбаева Халимат Магомедовна", spec: "Хозаева С.Б., Иттиев К.М., Чеченов М.М.", specPhone: "8 (86636) 4-10-20", hours: "Пн, Вт, Чт 9:00–18:00" },
       { name: "Эльбрусский район", addr: "г.п. Тырныауз, пр. Эльбрусский, 39", phone: "8 (86638) 4-37-52", head: "Моллаев Азамат Иман-Алимович", spec: "Карданова М.Б., Хаджиева Х.З., Моллаева Л.Б., Макитов Р.Б.", specPhone: "8 (86638) 4-37-52", hours: "9:00–18:00, перерыв 13–14" }
     ];
-
     const KDN = [
       { name: "Урванский район", addr: "г.п. Нарткала, ул. Ленина д.37 каб.6", phone: "8 (86635) 4-10-70" },
       { name: "Эльбрусский район", addr: "г.п. Тырныауз, пр. Эльбрусский д.39", phone: "8 (86638) 4-72-15" },
@@ -29,3 +59,49 @@
       { name: "Прохладненский район", addr: "ул. Гагарина, 47, каб. 401", phone: "8 (86631) 4-11-48" },
       { name: "Майский район", addr: "ул. Энгельса, 68", phone: "8 (86633) 23-7-25" }
     ];
+    const urlParams = new URLSearchParams(window.location.search);
+    const type = urlParams.get('type');
+    const id = urlParams.get('id');
+    const data = type === 'opeka' ? OPEKA : KDN;
+    const item = data[id];
+    const contentDiv = document.getElementById('content');
+    function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showNotification("Номер скопирован: " + text);
+        });
+      } else {
+        alert("Номер: " + text);
+      }
+    }
+    function showNotification(msg) {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.showAlert) {
+        window.Telegram.WebApp.showAlert(msg);
+      } else { alert(msg); }
+    }
+    if (item) {
+      if (type === 'opeka') {
+        contentDiv.innerHTML = `
+          <h2>${item.name}</h2>
+          <div class="info-block"><div class="label">Адрес</div><div class="value">${item.addr}</div></div>
+          <div class="info-block"><div class="label">Начальник</div><div class="value">${item.head}</div>
+            <button onclick="copyToClipboard('${item.phone}')" class="copy-btn">📞 Скопировать: ${item.phone}</button></div>
+          <div class="info-block"><div class="label">Специалисты</div><div class="value">${item.spec}</div>
+            <button onclick="copyToClipboard('${item.specPhone}')" class="copy-btn">📞 Скопировать: ${item.specPhone}</button></div>
+          <div class="info-block"><div class="label">Часы приема</div><div class="value">${item.hours}</div></div>
+        `;
+      } else {
+        contentDiv.innerHTML = `
+          <h2>КДН ${item.name}</h2>
+          <div class="info-block"><div class="label">Адрес</div><div class="value">${item.addr}</div></div>
+          <div class="info-block"><div class="label">Телефон</div>
+            <button onclick="copyToClipboard('${item.phone}')" class="copy-btn">📞 Скопировать: ${item.phone}</button></div>
+        `;
+      }
+    } else {
+      contentDiv.innerHTML = `<p>Информация не найдена.</p>`;
+    }
+    Telegram.WebApp.ready();
+  </script>
+</body>
+</html>
